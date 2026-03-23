@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loulu Pinnacle</title>
+  <style>
+    :root {
+      --bg-top: #f7f8f5;
+      --bg-bottom: #edf0eb;
+      --mist-1: rgba(219, 226, 229, 0.30);
+      --mist-2: rgba(210, 218, 213, 0.26);
+      --mist-3: rgba(233, 228, 219, 0.30);
+
+      --mountain-near: rgba(123, 136, 132, 0.14);
+      --mountain-mid: rgba(141, 151, 152, 0.11);
+      --mountain-far: rgba(170, 176, 181, 0.08);
+
+      --card: rgba(255, 255, 255, 0.52);
+      --card-line: rgba(86, 95, 92, 0.10);
+
+      --text: #49504c;
+      --sub: #76807a;
+      --soft: #929a95;
+
+      --input-bg: rgba(255, 255, 255, 0.58);
+      --input-line: rgba(86, 95, 92, 0.10);
+
+      --button-text: rgba(73, 80, 76, 0.58);
+      --button-bg: rgba(255, 255, 255, 0.18);
+      --button-line: rgba(86, 95, 92, 0.06);
+
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --shadow: 0 18px 50px rgba(82, 90, 86, 0.06);
+
+      --max-width: 480px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Hiragino Sans",
+        "Yu Gothic",
+        "Noto Sans JP",
+        sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 14%, var(--mist-1), transparent 30%),
+        radial-gradient(circle at 82% 16%, var(--mist-2), transparent 26%),
+        radial-gradient(circle at 52% 72%, var(--mist-3), transparent 28%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto 0 0 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      height: 46vh;
+      background:
+        radial-gradient(120% 90% at 15% 100%, var(--mountain-far) 0 36%, transparent 37%),
+        radial-gradient(110% 85% at 42% 100%, var(--mountain-mid) 0 34%, transparent 35%),
+        radial-gradient(100% 82% at 72% 100%, var(--mountain-far) 0 32%, transparent 33%),
+        radial-gradient(95% 80% at 92% 100%, var(--mountain-mid) 0 28%, transparent 29%);
+      opacity: 0.95;
+      filter: blur(2px);
+    }
+
+    body::after {
+      height: 34vh;
+      background:
+        radial-gradient(95% 110% at 8% 100%, var(--mountain-near) 0 34%, transparent 35%),
+        radial-gradient(92% 108% at 34% 100%, var(--mountain-mid) 0 30%, transparent 31%),
+        radial-gradient(100% 112% at 58% 100%, var(--mountain-near) 0 33%, transparent 34%),
+        radial-gradient(85% 100% at 82% 100%, var(--mountain-mid) 0 27%, transparent 28%);
+      opacity: 0.9;
+      filter: blur(4px);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      border: 1px solid var(--card-line);
+      border-radius: var(--radius-xl);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      padding: 24px 18px 20px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.26), rgba(255,255,255,0.06)),
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.28), transparent 30%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .title {
+      text-align: center;
+      margin: 2px 0 18px;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--sub);
+      font-weight: 500;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--sub);
+      letter-spacing: 0.06em;
+      padding-left: 2px;
+    }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--input-line);
+      border-radius: var(--radius-md);
+      padding: 14px 14px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(73,80,76,0.42) 50%),
+        linear-gradient(135deg, rgba(73,80,76,0.42) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    select:focus {
+      border-color: rgba(86, 95, 92, 0.18);
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 8px;
+    }
+
+    .ghost-button {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--button-line);
+      background: var(--button-bg);
+      color: var(--button-text);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .ghost-button:hover {
+      background: rgba(255, 255, 255, 0.26);
+      color: rgba(73, 80, 76, 0.70);
+    }
+
+    .ghost-button:active {
+      transform: translateY(1px);
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--soft);
+      line-height: 1.8;
+      margin: 8px 4px 0;
+    }
+
+    .error {
+      margin-top: 14px;
+      display: none;
+      text-align: center;
+      color: #8b706f;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .result {
+      margin-top: 18px;
+      display: none;
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    .result.show {
+      display: flex;
+    }
+
+    .card {
+      border: 1px solid var(--card-line);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,0.34);
+      padding: 15px 15px 13px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .mountain-name {
+      font-size: 13px;
+      color: var(--sub);
+      letter-spacing: 0.08em;
+      padding-top: 2px;
+    }
+
+    .age {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .number {
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 500;
+      margin: 6px 0 8px;
+      color: var(--text);
+    }
+
+    .word {
+      font-size: 14px;
+      color: var(--sub);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-note {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(86, 95, 92, 0.08);
+      font-size: 11px;
+      color: var(--soft);
+      line-height: 1.85;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .app {
+        padding: 20px 14px 18px;
+        border-radius: 24px;
+      }
+
+      .fields {
+        gap: 8px;
+      }
+
+      select {
+        padding: 13px 12px;
+        font-size: 14px;
+      }
+
+      .age {
+        font-size: 14px;
+      }
+
+      .number {
+        font-size: 31px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="app">
+      <div class="content">
+        <div class="title">PINNACLE</div>
+
+        <div class="fields">
+          <div class="field">
+            <label class="label" for="year">年</label>
+            <select id="year">
+              <option value="">年を選ぶ</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="month">月</label>
+            <select id="month">
+              <option value="">月</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="day">日</label>
+            <select id="day">
+              <option value="">日</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="ghost-button" id="calcButton" type="button">ひらく</button>
+        </div>
+
+        <div class="hint">
+          生年月日から、4つの山と年齢の流れを静かに表示します。
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <section class="result" id="result">
+          <div class="card">
+            <div class="card-head">
+              <div class="mountain-name">第1の山</div>
+              <div class="age" id="age1"></div>
+            </div>
+            <div class="number" id="num1"></div>
+            <div class="word" id="word1"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="mountain-name">第2の山</div>
+              <div class="age" id="age2"></div>
+            </div>
+            <div class="number" id="num2"></div>
+            <div class="word" id="word2"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="mountain-name">第3の山</div>
+              <div class="age" id="age3"></div>
+            </div>
+            <div class="number" id="num3"></div>
+            <div class="word" id="word3"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="mountain-name">第4の山</div>
+              <div class="age" id="age4"></div>
+            </div>
+            <div class="number" id="num4"></div>
+            <div class="word" id="word4"></div>
+          </div>
+
+          <div class="footer-note">
+            一般的なピナクル計算をベースにしたミニ表示です。<br />
+            流派によって、マスターナンバーや年齢境界の扱いが少し異なることがあります。
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const words = {
+      1: "はじまり",
+      2: "うけとる",
+      3: "ひらく",
+      4: "かためる",
+      5: "うごく",
+      6: "ととのえる",
+      7: "しずまる",
+      8: "かたちにする",
+      9: "ゆだねる",
+      11: "ひらめく",
+      22: "つくりあげる",
+      33: "つつみこむ"
+    };
+
+    const yearSelect = document.getElementById("year");
+    const monthSelect = document.getElementById("month");
+    const daySelect = document.getElementById("day");
+    const resultEl = document.getElementById("result");
+    const errorEl = document.getElementById("error");
+
+    function populateYears() {
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear; y >= 1900; y--) {
+        const option = document.createElement("option");
+        option.value = y;
+        option.textContent = y;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    function populateMonths() {
+      for (let m = 1; m <= 12; m++) {
+        const option = document.createElement("option");
+        option.value = m;
+        option.textContent = m;
+        monthSelect.appendChild(option);
+      }
+    }
+
+    function daysInMonth(year, month) {
+      if (!year || !month) return 31;
+      return new Date(year, month, 0).getDate();
+    }
+
+    function populateDays() {
+      const selectedDay = Number(daySelect.value) || "";
+      const year = Number(yearSelect.value);
+      const month = Number(monthSelect.value);
+      const totalDays = daysInMonth(year, month);
+
+      daySelect.innerHTML = '<option value="">日</option>';
+      for (let d = 1; d <= totalDays; d++) {
+        const option = document.createElement("option");
+        option.value = d;
+        option.textContent = d;
+        if (selectedDay === d) option.selected = true;
+        daySelect.appendChild(option);
+      }
+    }
+
+    function reduceNumber(n, keepMasters = true) {
+      let num = n;
+      while (num > 9) {
+        if (keepMasters && (num === 11 || num === 22 || num === 33)) return num;
+        num = String(num).split("").reduce((sum, digit) => sum + Number(digit), 0);
+      }
+      return num;
+    }
+
+    function reduceForLifePath(n) {
+      let num = n;
+      while (num > 9) {
+        num = String(num).split("").reduce((sum, digit) => sum + Number(digit), 0);
+      }
+      return num;
+    }
+
+    function dateDigitSum(year, month, day) {
+      const y = String(year);
+      const m = String(month).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return (y + m + d).split("").reduce((sum, digit) => sum + Number(digit), 0);
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.style.display = "block";
+      resultEl.classList.remove("show");
+    }
+
+    function clearError() {
+      errorEl.textContent = "";
+      errorEl.style.display = "none";
+    }
+
+    function calculatePinnacles() {
+      clearError();
+
+      const year = Number(yearSelect.value);
+      const month = Number(monthSelect.value);
+      const day = Number(daySelect.value);
+
+      if (!year || !month || !day) {
+        showError("年・月・日を選んでください。");
+        return;
+      }
+
+      const checkDate = new Date(year, month - 1, day);
+      if (
+        checkDate.getFullYear() !== year ||
+        checkDate.getMonth() !== month - 1 ||
+        checkDate.getDate() !== day
+      ) {
+        showError("日付の組み合わせを確認してください。");
+        return;
+      }
+
+      const monthNum = reduceNumber(month, true);
+      const dayNum = reduceNumber(day, true);
+      const yearNum = reduceNumber(
+        String(year).split("").reduce((sum, digit) => sum + Number(digit), 0),
+        true
+      );
+
+      const lifePath = reduceForLifePath(dateDigitSum(year, month, day));
+      const firstEndAge = 36 - lifePath;
+      const secondEndAge = firstEndAge + 9;
+      const thirdEndAge = secondEndAge + 9;
+
+      const p1 = reduceNumber(monthNum + dayNum, true);
+      const p2 = reduceNumber(dayNum + yearNum, true);
+      const p3 = reduceNumber(p1 + p2, true);
+      const p4 = reduceNumber(monthNum + yearNum, true);
+
+      setText("num1", p1);
+      setText("num2", p2);
+      setText("num3", p3);
+      setText("num4", p4);
+
+      setText("word1", words[p1] || "");
+      setText("word2", words[p2] || "");
+      setText("word3", words[p3] || "");
+      setText("word4", words[p4] || "");
+
+      setText("age1", `${firstEndAge}歳まで`);
+      setText("age2", `${firstEndAge + 1}〜${secondEndAge}歳`);
+      setText("age3", `${secondEndAge + 1}〜${thirdEndAge}歳`);
+      setText("age4", `${thirdEndAge + 1}歳〜`);
+
+      resultEl.classList.add("show");
+    }
+
+    yearSelect.addEventListener("change", populateDays);
+    monthSelect.addEventListener("change", populateDays);
+    document.getElementById("calcButton").addEventListener("click", calculatePinnacles);
+
+    populateYears();
+    populateMonths();
+    populateDays();
+  </script>
+</body>
+</html>
